@@ -13,9 +13,13 @@ I implemented an unsupervised machine condition monitoring pipeline using the DC
 
 1. **Represent the sound.** The baseline converts short windows of audio into log-mel spectral features. Each feature vector captures how energy is distributed across frequency bands over time.
 2. **Learn normal operation.** The encoder compresses the features and the decoder reconstructs them. Training on normal recordings minimizes the difference between the input and its reconstruction.
-3. **Score a new recording.** The baseline averages squared reconstruction errors across features and time windows. A larger score flags a recording for closer inspection.
+3. **Score a new recording.** For each window, the model averages the squared reconstruction error across features. The highest window error becomes the recording score. This makes the detector sensitive to brief changes, including short bursts of background noise.
 
-For a valve, an unusual sound may occur during only one part of its operating cycle. Averaging over the whole clip can dilute that brief increase in error. One follow-up experiment would compare the mean score with the highest-scoring windows at the same false-alarm rate.
+## Shared PyTorch implementation
+
+[baseline.py](baseline.py) contains the autoencoder, training loop, anomaly score and ROC evaluation functions extracted from the EE488C team baseline notebook contributed by aimabai and shared with permission. The source notebook defaults to fan recordings. These functions accept precomputed features for different machine types, including valves.
+
+Install the dependencies with python -m pip install torch scikit-learn tqdm. Run python demo.py for a CPU smoke test with synthetic features. The demo checks the training and scoring pipeline without measuring performance on real audio.
 
 ## Project context and resources
 
